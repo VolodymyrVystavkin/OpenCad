@@ -2,6 +2,8 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
+  OnChanges,
+  SimpleChanges,
   computed,
   inject,
   input,
@@ -22,8 +24,9 @@ type Dimension = {
   imports: [Icon],
   templateUrl: './editor.html',
   styleUrl: './editor.css',
+  host: { '[class.maximized]': 'maximized' },
 })
-export class Editor {
+export class Editor implements OnChanges {
   feature = input.required<Feature>();
   changeFeature = output<Feature>();
   close = output<void>();
@@ -34,7 +37,9 @@ export class Editor {
   private changes = inject(ChangeDetectorRef);
   private host: ElementRef<HTMLElement> = inject(ElementRef);
   expanded = false;
+  maximized = false;
   mirroring = false;
+  issue: { field: Dimension['key'] | 'pattern'; message: string } | null = null;
 
   dimensions = computed(() => {
     const f = this.feature();
@@ -55,19 +60,48 @@ export class Editor {
     return dims;
   });
 
+  ngOnChanges({ feature }: SimpleChanges<Editor>) {
+    this.issue = null;
+    if (feature && feature.previousValue?.id !== feature.currentValue.id) {
+      this.expanded = false;
+      this.mirroring = false;
+      this.host.nativeElement.querySelector('.fields')?.scrollTo(0, 0);
+    }
+  }
+
   focus(action: Action) {
+    this.issue = null;
     this.expanded = action === 'Pattern';
     this.mirroring = action === 'Mirror';
     this.changes.markForCheck();
     const key = { Move: 'x', Fillet: 'cornerRadius', Pattern: 'spacing', Mirror: 'mirror' }[action];
     requestAnimationFrame(() => {
-      const el = this.host.nativeElement.querySelector<HTMLInputElement>('input[name="' + key + '"]');
+      const el = this.host.nativeElement.querySelector<HTMLElement>('[name="' + key + '"]');
       el?.focus();
-      el?.select();
+      if (el instanceof HTMLInputElement) el.select();
+      el?.closest('section')?.scrollIntoView({ block: 'nearest' });
     });
   }
 
+  commitInput(target: EventTarget | null) {
+    if (target instanceof HTMLInputElement) target.blur();
+  }
+
+  togglePattern(panel: HTMLElement) {
+    this.issue = null;
+    this.expanded = !this.expanded;
+    if (this.expanded) {
+      requestAnimationFrame(() => panel.scrollIntoView({ block: 'nearest' }));
+    }
+  }
+
+  private report(field: Dimension['key'] | 'pattern', message: string) {
+    this.issue = { field, message };
+    this.error.emit(message);
+  }
+
   update(d: Dimension, input: HTMLInputElement) {
+    this.issue = null;
     const n = input.valueAsNumber;
     const f = this.feature();
     const value = d.key === 'radius' ? n / 2 : n;
@@ -75,13 +109,13 @@ export class Editor {
     const changed = { ...f, [d.key]: value };
     if (!Number.isFinite(value) || value < min || value > 100000) {
       input.value = String(d.value);
-      this.error.emit('Enter a valid dimension in millimeters.');
+      this.report(d.key, 'Enter a valid dimension in millimeters.');
     } else if (
       changed.kind === 'rectangle' &&
       changed.cornerRadius > Math.min(changed.width, changed.depth) / 2
     ) {
       input.value = String(d.value);
-      this.error.emit('The corner radius must fit both sides.');
+      this.report(d.key, 'The corner radius must fit both sides.');
     } else if (n !== d.value) this.changeFeature.emit(changed);
   }
 
@@ -105,11 +139,12 @@ export class Editor {
       Math.max(Math.abs(dx), Math.abs(dy)) * (count - 1) > 100000 ||
       (count > 1 && !dx && !dy)
     ) {
-      this.error.emit('Use 1–129 instances and a valid spacing.');
+      this.report('pattern', 'Use 1–129 instances and a valid spacing.');
       return;
     }
     const copies: Point[] = Array.from({ length: count - 1 }, (_, i) => [(i + 1) * dx, (i + 1) * dy]);
     this.changeFeature.emit({ ...this.feature(), copies });
     this.expanded = false;
+    this.host.nativeElement.querySelector<HTMLButtonElement>('.pattern')?.focus();
   }
 }

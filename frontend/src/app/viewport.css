@@ -1,3 +1,6 @@
+:host {
+  container-type: size;
+}
 :host,
 canvas,
 .measure {
@@ -24,8 +27,14 @@ svg {
 }
 .cube g {
   cursor: pointer;
+  outline: none;
 }
-.cube g:hover rect,
+@media (hover: hover) and (pointer: fine) {
+  .cube g:hover rect {
+    fill: #c6dcff;
+    stroke: #3475ff;
+  }
+}
 .cube g:focus-visible rect {
   fill: #c6dcff;
   stroke: #3475ff;
@@ -47,7 +56,7 @@ p {
   max-width: 340px;
   transform: translate(-50%, -50%);
 }
-@media (max-width: 720px) {
+@container (max-width: 760px) or (max-height: 300px) {
   .cube {
     width: 82px;
     right: 8px;
@@ -55,20 +64,16 @@ p {
   }
   .axis {
     width: 76px;
-    bottom: 78px;
     left: 7px;
   }
 }
-.cube g {
-  outline: none;
-}
-@media (max-height: 700px) and (max-width: 720px) {
+@container (max-width: 480px) {
   .axis {
-    display: none;
+    bottom: 78px;
   }
 }
-@media (max-width: 720px) {
-  :host-context(.editing) .axis {
+@container (max-width: 480px) and (max-height: 510px) {
+  .axis {
     display: none;
   }
 }

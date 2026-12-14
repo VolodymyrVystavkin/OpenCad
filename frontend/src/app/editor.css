@@ -1,117 +1,252 @@
 :host {
+  --inset: 16px;
   display: flex;
   flex-direction: column;
-  width: 268px;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
   background: white;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
   overflow: hidden;
 }
+
 header,
 footer,
-.pattern,
+.identity,
+.suppressed,
 .segment,
-label,
-span {
+.row,
+h3,
+.mirror {
   display: flex;
   align-items: center;
+  gap: 8px;
 }
+
 header,
 footer {
-  padding: 10px 14px;
-  gap: 8px;
-  flex-shrink: 0;
+  padding: 0 var(--inset);
+  flex: none;
 }
 header {
+  height: 46px;
   border-bottom: 1px solid var(--line);
 }
-strong {
-  font-weight: 620;
+h2 {
+  font-size: 14px;
+  letter-spacing: -0.2px;
 }
-header button,
-footer .primary,
-.pattern cad-icon:last-child {
+header h2 {
+  margin-right: auto;
+}
+header .icon:last-child {
+  margin-right: -6px;
+}
+.maximize {
+  display: none;
+}
+@media (max-width: 539px), (max-width: 760px) and (min-height: 566px) {
+  .maximize {
+    display: inline-flex;
+  }
+}
+footer {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+footer .primary {
   margin-left: auto;
+  min-width: 100px;
 }
+
 .fields {
-  padding: 14px 16px;
+  flex: 1;
   overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px var(--inset);
+  scroll-padding: 12px;
+  scrollbar-width: thin;
 }
+.identity {
+  margin-bottom: 7px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--mid);
+}
+.suppressed {
+  gap: 4px;
+  margin-left: auto;
+  color: var(--subtle);
+}
+.suppressed cad-icon {
+  height: 14px;
+  width: 14px;
+}
+.name {
+  font-weight: 560;
+}
+
 .segment {
-  margin: 12px 0;
+  margin-top: 10px;
   padding: 3px;
-  background: #eef2f8;
+  gap: 3px;
+  background: #eef2f7;
   border-radius: 8px;
 }
 .segment button {
   flex: 1;
+  height: 30px;
+  color: var(--mid);
   font-size: 12px;
-  height: 29px;
+  gap: 6px;
 }
-.segment .active {
+.segment button[aria-pressed='true'] {
   background: white;
   color: var(--blue);
-  box-shadow: 0 1px 4px #17355420;
+  font-weight: 620;
+  box-shadow:
+    0 1px 3px #192c4924,
+    0 0 0 1px #192c490a;
 }
-label {
-  justify-content: space-between;
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--mid);
-}
-input {
-  width: 112px;
-  padding: 0 8px;
-  height: 32px;
-}
-.name {
-  width: 100%;
-  font-weight: 560;
-}
-span {
-  position: relative;
-  color: #768297;
-  font-size: 11px;
-}
-span input {
-  padding-right: 26px;
-}
-span::after {
-  content: 'mm';
-  font-size: 11px;
-  position: absolute;
-  right: 8px;
-  pointer-events: none;
-}
-.pattern {
-  width: 100%;
-  gap: 8px;
-  margin-top: 14px;
-  padding: 7px 0;
-}
-.outline {
-  margin-top: 10px;
-  width: 100%;
-}
-footer {
+
+.fields > h3,
+section {
+  margin: 16px 0 0;
+  padding-top: 13px;
   border-top: 1px solid var(--line);
 }
-.delete:hover {
-  color: #c22f4f;
-  background: #ffebed;
+h3,
+.pattern {
+  font-weight: 610;
+  font-size: 13px;
 }
-@media (max-width: 720px) {
-  :host {
-    width: 100%;
-    max-height: 46dvh;
+h3 cad-icon,
+.pattern cad-icon {
+  color: var(--mid);
+  width: 16px;
+  height: 16px;
+}
+.row {
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--mid);
+  margin-top: 7px;
+}
+.row:focus-within {
+  color: var(--blue);
+}
+input {
+  padding-inline: 9px;
+  height: 32px;
+  min-width: 0;
+}
+.measure,
+.row > input {
+  width: min(52%, 165px);
+}
+.measure {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.measure input {
+  padding-right: 34px;
+}
+.measure span {
+  position: absolute;
+  right: 9px;
+  pointer-events: none;
+  color: var(--subtle);
+  font-size: 11px;
+}
+input[type='number'] {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pattern-panel {
+  padding-top: 7px;
+}
+.pattern {
+  width: calc(100% + 12px);
+  margin-inline: -6px;
+  padding-inline: 6px;
+  height: 32px;
+}
+.pattern span {
+  color: var(--subtle);
+  font-size: 12px;
+  font-weight: 450;
+}
+.pattern .chev {
+  margin-left: auto;
+}
+.pattern-panel .outline {
+  width: 100%;
+  margin-top: 10px;
+}
+section h3 {
+  margin: 0 0 10px;
+}
+.mirror button {
+  flex: 1;
+  padding-inline: 6px;
+}
+.mirror button:focus {
+  color: var(--blue);
+  border-color: var(--blue);
+  background: var(--pale);
+}
+[role='alert'] {
+  margin: 7px 0 0;
+  color: #b32a40;
+  font-size: 12px;
+  line-height: 1.4;
+}
+input[aria-describedby],
+[role='group'][aria-describedby] input {
+  border-color: #c43249;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .delete:hover {
+    color: #b32a40;
+    background: #ffebed;
   }
-  header,
+  .segment button[aria-pressed='false']:hover {
+    background: #ffffffa8;
+  }
+}
+
+@media (max-width: 760px), (max-height: 735px) {
+  :host {
+    --inset: 14px;
+  }
+  header {
+    height: 40px;
+  }
   footer {
-    padding-block: 5px;
+    padding-block: 6px;
   }
   .fields {
-    padding: 10px 14px;
+    padding-block: 10px;
+  }
+  .fields > h3,
+  section {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+}
+
+@media (pointer: coarse) {
+  .icon,
+  .segment button,
+  .pattern,
+  input {
+    min-height: 38px;
+  }
+  .icon {
+    width: 38px;
+  }
+  input {
+    font-size: 16px;
   }
 }

@@ -29,6 +29,7 @@
       [attr.aria-label]="face.view + ' view'"
       (click)="orient(face.view)"
       (keydown.enter)="orient(face.view)"
+      (keydown.space)="$event.preventDefault(); orient(face.view)"
     >
       <rect
         width="58"

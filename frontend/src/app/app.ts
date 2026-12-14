@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, effect, signal, viewChild } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Icon } from './icon';
 import { Tool, Viewport } from './viewport';
 import { directions, DisplayStyle, View } from './scene';
@@ -20,7 +20,7 @@ import {
 } from './model';
 import * as api from './api';
 
-type Menu = 'file' | 'sketch' | 'export' | 'view' | 'display' | 'material';
+type Menu = 'file' | 'sketch' | 'export' | 'view' | 'display' | 'material' | 'more';
 type Dialog =
   'New part' | 'Open part' | 'Rename part' | 'Save as' | 'Help' | 'Extrude' | 'Choose feature';
 
@@ -28,11 +28,17 @@ type Dialog =
   selector: 'cad-app',
   templateUrl: './app.html',
   styleUrl: './app.css',
-  imports: [Icon, Viewport, Editor, Sketch, DatePipe, DecimalPipe],
+  imports: [Icon, Viewport, Editor, Sketch, DatePipe, DecimalPipe, NgTemplateOutlet],
   host: {
     '(window:keydown)': 'key($event)',
     '(window:resize)': 'resize()',
     '(document:pointerdown)': 'outside($event)',
+    '(focusin)': 'focusIn($event)',
+    '(pointerover)': 'hover($event)',
+    '(pointerout)': 'leaveTip($event)',
+    '(focusout)': 'hideTip()',
+    '(wheel)': 'hideTip()',
+    '[class.keyboard]': 'keyboard',
     '(window:beforeunload)': 'leaving($event)',
   },
 })
@@ -41,12 +47,31 @@ export class App {
   sketch = viewChild(Sketch);
   editor = viewChild(Editor);
   modal = viewChild.required<ElementRef<HTMLDialogElement>>('modal');
+  tree = viewChild<ElementRef<HTMLElement>>('tree');
+  filterInput = viewChild<ElementRef<HTMLInputElement>>('filterInput');
+  filterToggle = viewChild<ElementRef<HTMLButtonElement>>('filterToggle');
+  panelToggle = viewChild<ElementRef<HTMLButtonElement>>('panelToggle');
 
   readonly doc = signal<CadDocument>(example());
   readonly mesh = signal<MeshData>({ positions: [], indices: [], edges: [], area: 0, volume: 0 });
   readonly size = computed(() => bounds(this.mesh()));
   readonly selection = signal<string | null>(null);
   readonly feature = computed(() => this.doc().features.find((f) => f.id === this.selection()));
+  readonly query = signal('');
+  readonly filtered = computed(() => {
+    const term = this.query().trim().toLowerCase();
+    const features = this.doc().features;
+    return term ? features.filter((f) => f.name.toLowerCase().includes(term)) : features;
+  });
+  readonly allHidden = computed(
+    () => this.doc().features.length > 0 && this.doc().features.every((f) => f.hidden),
+  );
+  readonly previewId = signal<string | null>(null);
+  readonly highlight = computed(() => {
+    const id = this.previewId();
+    return this.feature() ?? (id ? this.filtered().find((f) => f.id === id) : undefined);
+  });
+  searching = false;
   readonly material = computed(() => materials[this.doc().material ?? 'aluminum']);
   readonly materials = materials;
   readonly materialList = Object.keys(materials) as Material[];
@@ -78,7 +103,11 @@ export class App {
   readonly offline = signal(false);
   readonly busy = signal(false);
   readonly status = signal('Example');
-  private smallScreen = this.mobile();
+  smallScreen = this.mobile();
+  keyboard = false;
+  private tipTimer?: number;
+  private tipUntil = 0;
+  readonly tip = signal<{ text: string; x: number; y: number; instant: boolean } | null>(null);
   menu: Menu | null = null;
   dialog: Dialog | null = null;
   titleInput = '';
@@ -130,9 +159,12 @@ export class App {
     return window.innerWidth <= 760;
   }
   resize() {
+    this.hideTip();
     if (this.smallScreen !== this.mobile()) {
       this.smallScreen = this.mobile();
       this.panel = !this.smallScreen;
+      this.menu = null;
+      this.previewId.set(null);
     }
   }
   get dirty() {
@@ -162,16 +194,99 @@ export class App {
   }
 
   outside(event: PointerEvent) {
+    this.hideTip();
+    this.keyboard = false;
     if (!(event.target as Element).closest('[data-menu]')) this.menu = null;
   }
 
+  focusIn(event: FocusEvent) {
+    const target = event.target as Element;
+    if (!target.closest('[data-menu]')?.querySelector('.menu')) this.menu = null;
+    if (this.keyboard) this.showTip(target);
+  }
+
+  hover(event: PointerEvent) {
+    if (event.pointerType !== 'mouse' || event.buttons) return;
+    const button = (event.target as Element).closest('[data-tip]');
+    if (button && !button.contains(event.relatedTarget as Node | null)) this.showTip(button);
+  }
+
+  leaveTip(event: PointerEvent) {
+    const button = (event.target as Element).closest('[data-tip]');
+    if (button && !button.contains(event.relatedTarget as Node | null)) this.hideTip();
+  }
+
+  private showTip(target: Element) {
+    const text = target.getAttribute('data-tip');
+    if (!text || this.menu || this.dialog || target.matches(':disabled')) return;
+    this.hideTip();
+    // Moving across adjacent tools should never restart the full delay.
+    const instant = performance.now() < this.tipUntil || target.matches(':focus-visible');
+    this.tipTimer = window.setTimeout(
+      () => {
+        if (!target.isConnected) return;
+        const rect = target.getBoundingClientRect();
+        this.tip.set({
+          text,
+          x: rect.left + rect.width / 2,
+          y: target.closest('.top, .ribbon') ? rect.bottom + 8 : rect.top - 38,
+          instant,
+        });
+      },
+      instant ? 0 : 420,
+    );
+  }
+
+  hideTip() {
+    clearTimeout(this.tipTimer);
+    if (this.tip()) this.tipUntil = performance.now() + 320;
+    this.tip.set(null);
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.tipTimer);
+    clearTimeout(this.toastTimer);
+  }
+
+  togglePanel(open: boolean) {
+    this.panel = open;
+    this.previewId.set(null);
+    if (this.keyboard) requestAnimationFrame(() => this.panelToggle()?.nativeElement.focus());
+  }
+
+  search(open: boolean) {
+    this.searching = open;
+    this.query.set('');
+    this.previewId.set(null);
+    requestAnimationFrame(() =>
+      (open ? this.filterInput() : this.filterToggle())?.nativeElement.focus(),
+    );
+  }
+
+  previewFeature(f: Feature, event: PointerEvent) {
+    if (event.pointerType === 'mouse' && !this.drawing && this.tool === 'Select' && !this.feature())
+      this.previewId.set(f.id);
+  }
+
   toggle(menu: Menu) {
+    this.hideTip();
     this.menu = this.menu === menu ? null : menu;
   }
 
   key(event: KeyboardEvent) {
-    if (this.dialog) return;
+    this.keyboard = true;
+    this.hideTip();
+    if (this.dialog || event.isComposing) return;
     const key = event.key.toLowerCase();
+    const group = event.target instanceof Element ? event.target.closest('[data-menu]') : null;
+    if (this.menu && group && (key === 'arrowdown' || key === 'arrowup')) {
+      event.preventDefault();
+      const items = Array.from(group.querySelectorAll<HTMLButtonElement>('.menu button:enabled'));
+      const index = items.findIndex((item) => item === event.target);
+      const next = key === 'arrowdown' ? index + 1 : (index <= 0 ? items.length : index) - 1;
+      items[next % items.length]?.focus();
+      return;
+    }
     if (event.ctrlKey || event.metaKey) {
       if (key === 's') {
         event.preventDefault();
@@ -183,7 +298,7 @@ export class App {
       } else if (!(event.target instanceof HTMLInputElement)) {
         if (key === 'z' || key === 'y') {
           event.preventDefault();
-          this.travel(key === 'y' || event.shiftKey);
+          if (!this.drawing) this.travel(key === 'y' || event.shiftKey);
         }
         if (key === 'd' && this.feature()) {
           event.preventDefault();
@@ -193,13 +308,23 @@ export class App {
       return;
     }
     if (key === 'escape') {
-      if (this.menu) this.menu = null;
+      if (this.menu) {
+        group?.querySelector<HTMLButtonElement>('button')?.focus();
+        this.menu = null;
+      } else if (
+        this.searching &&
+        this.panel &&
+        (event.target === this.filterInput()?.nativeElement || !this.feature())
+      )
+        this.search(false);
+      else if (this.smallScreen && this.panel) this.togglePanel(false);
       else this.select(null);
       return;
     }
-    if (event.target instanceof HTMLInputElement || this.drawing || event.altKey) return;
-    if (key === 'delete') this.remove();
+    if (event.target instanceof HTMLInputElement || event.altKey) return;
     if (key === 'f') this.fit();
+    if (this.drawing) return;
+    if (key === 'delete') this.remove();
     if (key === 'm') this.use('Measure');
     if (key === 'e') this.show('Extrude');
     if (key === 'r') this.draw('rectangle');
@@ -262,6 +387,8 @@ export class App {
     this.doc.set(doc);
     this.status.set(status);
     this.expanded = true;
+    this.searching = false;
+    this.query.set('');
     this.viewport().orient('Isometric');
   }
 
@@ -343,6 +470,7 @@ export class App {
 
   use(tool: Tool) {
     this.menu = null;
+    this.previewId.set(null);
     this.tool = tool;
     this.drawing = null;
     if (tool !== 'Select') this.selection.set(null);
@@ -352,6 +480,13 @@ export class App {
     this.use('Select');
     this.selection.set(id);
     if (this.mobile()) this.panel = false;
+    if (id) {
+      this.expanded = true;
+      if (!this.filtered().some((f) => f.id === id)) this.query.set('');
+      requestAnimationFrame(() =>
+        this.tree()?.nativeElement.querySelector('.focus')?.scrollIntoView({ block: 'nearest' }),
+      );
+    }
   }
 
   fit() {
@@ -400,6 +535,7 @@ export class App {
   }
 
   command(action: Action, chosen?: Feature) {
+    this.menu = null;
     this.action = action;
     const eligible = this.eligible(action);
     const f =

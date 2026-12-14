@@ -7,15 +7,17 @@
 }
 :root {
   font-family: Inter, Arial, sans-serif;
-  color: #1d293c;
+  color: #172339;
   font-size: 13px;
   font-weight: 450;
-  --line: #dfe4ec;
-  --mid: #47576d;
-  --subtle: #65748a;
-  --blue: #1f63eb;
-  --pale: #e9f1ff;
-  --shadow: 0 4px 18px #1e325513, 0 1px 4px #1e32550c;
+  --line: #dce2eb;
+  --mid: #40516a;
+  --subtle: #5e6e85;
+  --blue: #155be2;
+  --pale: #e7efff;
+  --hover: #eff3f9;
+  --shadow: 0 4px 14px #1a315612, 0 1px 3px #1a31560d;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -48,12 +50,27 @@ button {
   padding: 0;
   font-weight: 510;
   white-space: nowrap;
-  transition:
-    background-color 0.12s,
-    color 0.12s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-button:hover {
-  background: #f0f4fa;
+@media (hover: hover) and (pointer: fine) {
+  button:enabled:hover {
+    background-color: var(--hover);
+  }
+  input:hover {
+    border-color: #a7b7cc;
+  }
+  button.primary:enabled:hover {
+    background-color: #0e4bc2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  cad-app:not(.keyboard) button {
+    transition: transform 140ms var(--ease-out);
+  }
+  cad-app:not(.keyboard) button:enabled:active {
+    transform: scale(0.97);
+  }
 }
 button:disabled {
   color: #9ba7ba;
@@ -62,8 +79,13 @@ button:disabled {
 }
 button:focus-visible,
 input:focus {
-  outline: 2px solid #6091ff;
+  outline: 2px solid #3977f5;
   outline-offset: 1px;
+}
+input:focus {
+  border-color: var(--blue);
+  outline: none;
+  box-shadow: 0 0 0 3px #1e63f024;
 }
 input {
   border: 1px solid #d7dfea;
@@ -122,9 +144,6 @@ b {
   color: white;
   background: var(--blue);
   box-shadow: 0 1px 2px #10268624;
-}
-.primary:hover {
-  background: #1553d2;
 }
 .primary:disabled {
   background: #d0daea;

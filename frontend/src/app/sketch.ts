@@ -286,8 +286,15 @@ export class Sketch {
       !this.vertices().length ||
       this.press ||
       event.defaultPrevented ||
-      (event.target instanceof HTMLElement &&
-        event.target.closest('input, textarea, select, [contenteditable]'))
+      event.isComposing ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      (event.target instanceof Element &&
+        event.target.closest(
+          'button, [role="button"], dialog, input, textarea, select, [contenteditable]',
+        ))
     )
       return;
     if (event.key === 'Enter' && this.tool() === 'polygon') {

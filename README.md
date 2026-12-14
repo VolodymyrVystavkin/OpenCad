@@ -41,10 +41,12 @@ The previous local SQLite file, if present, remains untouched. Compose does not 
 2. For a blank document, click the part name in the header and choose **New part**. Sketch a rectangle, circle or closed polygon. For polygons, click the first point again or press Enter to finish. Backspace removes the last vertex.
 3. A finished profile creates an extrusion. Edit its height, center and start elevation in millimeters. Choose **Cut** while sketching to subtract the profile through the current model. **Hole** starts a circular cut. **Fillet** adjusts the corner radius of a rectangular profile.
 4. **Move** edits position. **Pattern** repeats a feature at fixed X and Y offsets. **Mirror** creates a reflected copy across the X or Y axis. The eye icon suppresses an operation, including its effect on measurements and exports.
-5. Set a material in **Properties** for a mass estimate. Use **Save** and reopen from the part menu. Reloading the page opens the example again.
+5. Set a material in **Part properties** for a mass estimate. Use **Save** and reopen from the part menu. Reloading the page opens the example again.
 6. Export a STEP solid, a binary STL mesh, or a layered DXF of visible profiles at their original elevations. DXF preserves circles and rounded corners. It does not generate hidden-line drawing views.
 
 Drag to orbit, Shift-drag or right-drag to pan, and scroll to zoom. Click a cube face for an orthographic view. **F** fits the model, **M** measures between two picked surface points, and **Esc** exits the current tool. For more shortcuts use the help button.
+
+Use the magnifying glass in **Model tree** to filter features by name. With no feature selected, hover over a row to see its outline on the model. On phones, open **More** for editing and measurement tools. Use the expand button beside **Feature properties** to give the fields more room.
 
 ## Scope
 
