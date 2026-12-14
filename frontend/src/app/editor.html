@@ -1,0 +1,71 @@
+@let f = feature();
+<header>
+  <cad-icon [name]="f.operation === 'cut' ? 'Hole' : 'Extrude'" />
+  <strong>Feature properties</strong>
+  <button class="icon" aria-label="Close properties" (click)="close.emit()">
+    <cad-icon name="X" />
+  </button>
+</header>
+<div class="fields" (keydown.enter)="$event.target && $any($event.target).blur()">
+  <input
+    class="name"
+    aria-label="Feature name"
+    maxlength="120"
+    [value]="f.name"
+    (change)="rename($any($event.target))"
+  />
+  <div class="segment">
+    <button [class.active]="f.operation === 'add'" (click)="operation('add')">Extrude</button>
+    <button [class.active]="f.operation === 'cut'" (click)="operation('cut')">Cut</button>
+  </div>
+  @for (d of dimensions(); track d.key) {
+    <label
+      >{{ d.label
+      }}<span
+        ><input
+          [name]="d.key"
+          type="number"
+          [value]="d.value"
+          (change)="update(d, $any($event.target))" /></span
+    ></label>
+  }
+  <button class="pattern" (click)="expanded = !expanded">
+    <cad-icon name="Pattern" />Pattern {{ f.copies?.length ? '(' + (1 + f.copies!.length) + ')' : '' }}
+    <cad-icon [name]="expanded ? 'ChevronDown' : 'ChevronRight'" />
+  </button>
+  @if (expanded) {
+    <label
+      >Instances <input #count type="number" min="1" max="129" [value]="(f.copies?.length || 1) + 1"
+    /></label>
+    <label
+      >Spacing X
+      <span><input name="spacing" #dx type="number" [value]="f.copies?.[0]?.[0] ?? 20" /></span
+    ></label>
+    <label
+      >Spacing Y <span><input #dy type="number" [value]="f.copies?.[0]?.[1] ?? 0" /></span
+    ></label>
+    <button class="outline" (click)="pattern(count.valueAsNumber, dx.valueAsNumber, dy.valueAsNumber)">
+      Apply linear pattern
+    </button>
+  }
+  @if (mirroring) {
+    <div class="segment">
+      <button (click)="mirror.emit('x')">Mirror in X</button
+      ><button (click)="mirror.emit('y')">Mirror in Y</button>
+    </div>
+  }
+</div>
+<footer>
+  <button
+    class="icon"
+    title="Duplicate feature"
+    aria-label="Duplicate feature"
+    (click)="duplicate.emit()"
+  >
+    <cad-icon name="Copy" />
+  </button>
+  <button class="icon delete" title="Delete feature" aria-label="Delete feature" (click)="remove.emit()">
+    <cad-icon name="Trash2" />
+  </button>
+  <button class="primary" (click)="close.emit()">Done</button>
+</footer>

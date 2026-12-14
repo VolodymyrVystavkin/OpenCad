@@ -1,0 +1,53 @@
+name: opencad
+services:
+  db:
+    image: docker.io/library/postgres:18-alpine
+    environment:
+      POSTGRES_DB: opencad
+      POSTGRES_PASSWORD: ${OPENCAD_ADMIN_PASSWORD:?Run ./run.sh to initialize .env}
+      OPENCAD_DB_PASSWORD: ${OPENCAD_DB_PASSWORD:?Run ./run.sh to initialize .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/10-opencad.sql:ro,Z
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$OPENCAD_DB_PASSWORD\" psql -h 127.0.0.1 -U opencad -d opencad -c 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      target: app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &app-database
+      PGHOST: db
+      PGDATABASE: opencad
+      PGUSER: opencad
+      PGPASSWORD: ${OPENCAD_DB_PASSWORD:?Run ./run.sh to initialize .env}
+    ports:
+      - "127.0.0.1:${OPENCAD_PORT:-8765}:8765"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8765/api/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+
+  tests:
+    profiles: [test]
+    build:
+      context: .
+      target: tests
+    environment: *app-database
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

@@ -1,0 +1,117 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 268px;
+  max-height: 100%;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+header,
+footer,
+.pattern,
+.segment,
+label,
+span {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  padding: 10px 14px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+strong {
+  font-weight: 620;
+}
+header button,
+footer .primary,
+.pattern cad-icon:last-child {
+  margin-left: auto;
+}
+.fields {
+  padding: 14px 16px;
+  overflow: auto;
+}
+.segment {
+  margin: 12px 0;
+  padding: 3px;
+  background: #eef2f8;
+  border-radius: 8px;
+}
+.segment button {
+  flex: 1;
+  font-size: 12px;
+  height: 29px;
+}
+.segment .active {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 1px 4px #17355420;
+}
+label {
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--mid);
+}
+input {
+  width: 112px;
+  padding: 0 8px;
+  height: 32px;
+}
+.name {
+  width: 100%;
+  font-weight: 560;
+}
+span {
+  position: relative;
+  color: #768297;
+  font-size: 11px;
+}
+span input {
+  padding-right: 26px;
+}
+span::after {
+  content: 'mm';
+  font-size: 11px;
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+}
+.pattern {
+  width: 100%;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 7px 0;
+}
+.outline {
+  margin-top: 10px;
+  width: 100%;
+}
+footer {
+  border-top: 1px solid var(--line);
+}
+.delete:hover {
+  color: #c22f4f;
+  background: #ffebed;
+}
+@media (max-width: 720px) {
+  :host {
+    width: 100%;
+    max-height: 46dvh;
+  }
+  header,
+  footer {
+    padding-block: 5px;
+  }
+  .fields {
+    padding: 10px 14px;
+  }
+}

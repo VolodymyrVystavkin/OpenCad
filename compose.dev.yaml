@@ -1,0 +1,5 @@
+# Optional access for a host-side API, local development and test runs.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${OPENCAD_PG_PORT:-55432}:5432"

@@ -1,0 +1,826 @@
+:host {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  --panel: clamp(244px, 19.5vw, 292px);
+  user-select: none;
+}
+.top,
+.ribbon,
+.status,
+.tree-title,
+.corner,
+.dock,
+.tips,
+.state,
+.save-state,
+.brand,
+.guide,
+.node {
+  display: flex;
+  align-items: center;
+}
+.top,
+.ribbon,
+.status {
+  flex: none;
+  padding: 0 20px;
+  background: white;
+  position: relative;
+  z-index: 4;
+}
+.top,
+.ribbon,
+.tree-title {
+  border-bottom: 1px solid var(--line);
+}
+.top {
+  height: 62px;
+  gap: 6px;
+  z-index: 5;
+}
+.brand {
+  font-size: 21px;
+  font-weight: 730;
+  letter-spacing: -0.9px;
+  gap: 9px;
+  margin-right: 6px;
+  color: #17253d;
+}
+.brand img {
+  width: 31px;
+  height: 35px;
+}
+.top .divider {
+  height: 24px;
+}
+.trigger {
+  padding: 7px 9px;
+  height: 34px;
+  color: var(--mid);
+  gap: 8px;
+}
+.file {
+  min-width: 0;
+}
+.file .trigger {
+  color: inherit;
+  font-weight: 570;
+  font-size: 14px;
+  gap: 10px;
+  max-width: 100%;
+}
+.file cad-icon {
+  width: 15px;
+  height: 15px;
+}
+.file span,
+.node span,
+.root b,
+.item b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.save-state {
+  gap: 5px;
+  font-size: 12px;
+  color: #77869b;
+  white-space: nowrap;
+}
+.save-state cad-icon {
+  width: 15px;
+  height: 15px;
+}
+.save-state i,
+.state i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #eeab31;
+}
+.top .save {
+  margin-left: 10px;
+  margin-right: 4px;
+}
+.ribbon {
+  height: 78px;
+  gap: 4px;
+  padding-left: 15px;
+  z-index: 3;
+  box-shadow: 0 2px 4px #27456704;
+}
+.tool {
+  height: 60px;
+  min-width: 65px;
+  flex-direction: column;
+  gap: 6px;
+  color: #304057;
+  font-size: 12px;
+  font-weight: 510;
+  padding: 0 10px;
+  border-radius: 8px;
+}
+.tool > cad-icon {
+  width: 23px;
+  height: 23px;
+}
+.tool span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.tool .chev {
+  width: 12px;
+  height: 12px;
+}
+.tool.on,
+.dock .on,
+.node.focus,
+.node.focus button {
+  background: var(--pale);
+  color: var(--blue);
+}
+.ribbon .divider {
+  height: 38px;
+}
+.display .trigger {
+  font-size: 12px;
+  gap: 8px;
+}
+.display cad-icon:first-child {
+  color: #456085;
+  width: 19px;
+  height: 19px;
+}
+[data-menu] {
+  position: relative;
+}
+.menu,
+dialog,
+.dock,
+.guide {
+  border: 1px solid #dce3ed;
+  background: white;
+  box-shadow: var(--shadow);
+  border-radius: 10px;
+  padding: 5px;
+  color: #25354d;
+}
+.menu {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 6px);
+  min-width: 188px;
+  left: 0;
+  text-align: left;
+}
+.menu.right {
+  left: auto;
+  right: 0;
+}
+.menu.above {
+  bottom: calc(100% + 5px);
+  top: auto;
+  width: 100%;
+}
+.menu button,
+.item {
+  padding: 0 11px;
+  height: 37px;
+  gap: 10px;
+  width: 100%;
+  justify-content: flex-start;
+  font-weight: 470;
+}
+.menu button cad-icon:not(:first-child) {
+  margin-left: auto;
+  color: var(--blue);
+}
+.menu hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 5px 0;
+}
+.menu kbd,
+.menu small,
+.item small {
+  font: inherit;
+  color: var(--subtle);
+  font-size: 11px;
+  margin-left: auto;
+}
+.exports {
+  min-width: 218px;
+}
+.exports cad-icon,
+.item cad-icon {
+  color: var(--blue);
+}
+main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  background: #f5f7fb;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--panel);
+  border-right: 1px solid var(--line);
+  background: white;
+  min-height: 0;
+  z-index: 2;
+}
+.tree-title {
+  font-size: 14px;
+  font-weight: 620;
+  justify-content: space-between;
+  padding: 0 16px 0 20px;
+  height: 50px;
+  flex-shrink: 0;
+}
+.tree-title .icon {
+  margin-right: -6px;
+  color: var(--subtle);
+}
+.tree-title cad-icon {
+  width: 17px;
+  height: 17px;
+}
+.tree {
+  overflow: auto;
+  flex: 1;
+  padding: 10px 11px 18px;
+}
+.root {
+  width: 100%;
+  height: 36px;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 6px;
+  text-align: left;
+}
+.root cad-icon:first-child {
+  width: 14px;
+  height: 14px;
+}
+.root cad-icon:nth-child(2) {
+  color: var(--blue);
+  width: 19px;
+  height: 19px;
+}
+.root b {
+  font-size: 13px;
+  letter-spacing: -0.1px;
+}
+.node {
+  height: 36px;
+  margin-left: 2px;
+  padding-left: 35px;
+  position: relative;
+  gap: 4px;
+  border-radius: 6px;
+}
+.node::before,
+.node::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: #dce3ed;
+}
+.node::after {
+  width: 10px;
+  height: 1px;
+  top: 50%;
+}
+.node:last-child::before {
+  height: 50%;
+}
+.node:hover,
+.menu button:hover,
+.item:hover {
+  background: #f2f6fb;
+}
+.node button {
+  font-weight: 450;
+  color: #34445c;
+  height: 100%;
+  background: transparent;
+}
+.node button:first-child {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 9px;
+}
+.node cad-icon {
+  width: 17px;
+  height: 17px;
+  color: #536985;
+}
+.node .eye {
+  width: 32px;
+}
+.node.muted button,
+.node.muted cad-icon {
+  color: #939fb0;
+}
+.eye cad-icon {
+  width: 15px;
+  height: 15px;
+  color: #8694aa;
+}
+.eye:hover cad-icon,
+.node.focus cad-icon {
+  color: var(--blue);
+}
+.properties {
+  border-top: 1px solid var(--line);
+  padding: 0 18px 20px;
+}
+.properties .tree-title {
+  height: 49px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: white;
+}
+.material .trigger {
+  width: 100%;
+  justify-content: flex-start;
+  color: #27374e;
+  border-radius: 7px;
+  border: 1px solid #d7dfea;
+  height: 36px;
+  font-size: 12px;
+  gap: 9px;
+}
+.material .trigger cad-icon {
+  margin-left: auto;
+}
+.swatch {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background-image: linear-gradient(
+    135deg,
+    #ffffffce 0%,
+    #ffffff34 43%,
+    #12366a38 58%,
+    #0f1c364d 80%,
+    #fff6
+  );
+  border: 1px solid #34455a20;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px 4px;
+  font-size: 12px;
+  margin-top: 19px;
+  line-height: 1.3;
+}
+dt {
+  color: var(--subtle);
+}
+dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #2b3a50;
+  font-weight: 510;
+}
+.workplane {
+  min-width: 0;
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 48% 45%, #fcfdff 0%, #f5f8fc 68%, #f0f4f9 100%);
+}
+.model {
+  position: absolute;
+  inset: 0;
+}
+.edit-pane {
+  width: 288px;
+  display: flex;
+  align-items: center;
+  max-height: 100%;
+  padding: 14px 16px 14px 0;
+}
+.corner {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  gap: 5px;
+}
+.corner .trigger,
+.corner strong {
+  font-size: 12px;
+  font-weight: 540;
+  padding: 7px;
+  color: #485a72;
+}
+.dock {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 3px;
+  padding: 5px 7px;
+  border-radius: 11px;
+}
+.dock button {
+  height: 36px;
+  width: 38px;
+  color: #354661;
+}
+.dock .divider {
+  margin: 0 4px;
+  height: 20px;
+}
+.dock cad-icon {
+  width: 19px;
+  height: 19px;
+}
+.guide,
+.toast,
+.error {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 520;
+  white-space: nowrap;
+}
+.guide {
+  bottom: 90px;
+  padding: 6px 9px 6px 14px;
+  gap: 8px;
+}
+.guide button {
+  width: 24px;
+  height: 24px;
+}
+.toast,
+.error {
+  z-index: 9;
+  bottom: 128px;
+  padding: 11px 16px;
+  color: white;
+  background: #1e2c42;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  max-width: 90%;
+  white-space: normal;
+}
+.error {
+  background: #9d3445;
+}
+.error button {
+  text-decoration: underline;
+  margin-left: 8px;
+}
+.status {
+  height: 36px;
+  font-size: 11.5px;
+  color: #596a82;
+  border-top: 1px solid var(--line);
+  gap: 10px;
+}
+.status .divider {
+  height: 15px;
+}
+.state {
+  gap: 8px;
+  color: #465774;
+  font-weight: 500;
+}
+.state i {
+  background: #1cba80;
+  height: 8px;
+  width: 8px;
+}
+.state i.warning {
+  background: #e39b32;
+}
+.state i.pending {
+  background: #6091ff;
+}
+.tips {
+  gap: 9px;
+}
+.tips b {
+  color: #a1adbe;
+}
+.tips cad-icon,
+.status button cad-icon {
+  width: 15px;
+  height: 15px;
+}
+.status button {
+  font-weight: 520;
+  padding: 5px 6px;
+  gap: 6px;
+}
+.status button.enabled {
+  color: #1e60d9;
+}
+.empty {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.empty cad-icon {
+  height: 48px;
+  width: 48px;
+  color: #8397b7;
+}
+.empty h2 {
+  margin: 12px 0 20px;
+}
+dialog {
+  width: min(420px, 94vw);
+  border: 0;
+  padding: 20px 24px 24px;
+  border-radius: 15px;
+  box-shadow: 0 10px 60px #05162c2f;
+  max-height: 80dvh;
+}
+dialog::backdrop {
+  background: #1a2b463e;
+  backdrop-filter: blur(2px);
+}
+dialog header,
+form div,
+.options {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+dialog header {
+  margin-bottom: 12px;
+}
+dialog p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--mid);
+}
+dialog dl {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+dialog form div {
+  margin-top: 22px;
+  justify-content: flex-end;
+}
+dialog input {
+  margin-top: 9px;
+}
+.options button {
+  flex: 1;
+  height: 88px;
+  flex-direction: column;
+  border: 1px solid var(--line);
+}
+.options cad-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--blue);
+}
+.scrim {
+  display: none;
+}
+@media (min-height: 910px) {
+  .node {
+    height: 39px;
+  }
+  .properties {
+    padding-bottom: 26px;
+  }
+}
+@media (max-height: 735px) {
+  .node {
+    height: 31px;
+  }
+  .tree-title,
+  .properties .tree-title {
+    height: 42px;
+  }
+  .properties {
+    padding-bottom: 13px;
+  }
+  dl {
+    gap: 9px;
+    margin-top: 13px;
+  }
+  .ribbon {
+    height: 68px;
+  }
+  .top {
+    height: 54px;
+  }
+  .dock {
+    bottom: 15px;
+  }
+}
+@media (max-height: 620px) {
+  .properties dl {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  .display .trigger span {
+    display: none;
+  }
+  .ribbon {
+    gap: 2px;
+  }
+  .tool {
+    min-width: 58px;
+    padding: 0 8px;
+  }
+  .ribbon .divider {
+    margin: 0 5px;
+  }
+  .tips {
+    font-size: 11px;
+  }
+}
+@media (max-width: 920px) {
+  .save-state {
+    display: none;
+  }
+  .tool {
+    min-width: 56px;
+    font-size: 11px;
+  }
+  .edit-pane {
+    width: 250px;
+    padding-right: 10px;
+  }
+  .tips {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .top {
+    padding: 0 10px;
+    height: 54px;
+    gap: 3px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 5px;
+    margin: 0;
+  }
+  .brand img {
+    width: 25px;
+    height: 28px;
+  }
+  .divider {
+    margin: 0 4px;
+  }
+  .file .trigger {
+    padding: 5px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .top .save {
+    margin: 0;
+    border: 0;
+    width: 32px;
+    padding: 0;
+    box-shadow: none;
+  }
+  .save span,
+  .help,
+  .top .divider:nth-last-of-type(1) {
+    display: none;
+  }
+  .top .primary {
+    padding: 0 10px;
+    height: 32px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .ribbon {
+    height: 66px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #dce4ed transparent;
+    padding: 0 9px;
+    gap: 1px;
+  }
+  .ribbon .tool {
+    height: 52px;
+    gap: 4px;
+    min-width: 53px;
+  }
+  .tool > cad-icon {
+    width: 21px;
+    height: 21px;
+  }
+  .ribbon .menu {
+    position: fixed;
+    top: 111px;
+    left: 57px;
+  }
+  .display {
+    display: block;
+  }
+  .ribbon .menu.right {
+    left: auto;
+    right: 5px;
+  }
+  aside {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 4;
+    width: 260px;
+  }
+  .scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: #162b491d;
+    z-index: 3;
+  }
+  .status {
+    padding: 0 12px;
+    gap: 2px;
+    height: 32px;
+    font-size: 11px;
+  }
+  .status .divider {
+    margin: 0 6px;
+  }
+  .corner {
+    top: 7px;
+    left: 8px;
+  }
+  .dock {
+    bottom: 15px;
+    margin: 0;
+    gap: 0;
+  }
+  .dock button {
+    width: 36px;
+  }
+  .edit-pane {
+    width: 246px;
+  }
+}
+@media (max-width: 720px) {
+  main {
+    flex-direction: column;
+  }
+  .edit-pane {
+    width: 100%;
+    padding: 0 6px 4px;
+  }
+  .guide {
+    bottom: 80px;
+  }
+  .workplane.editing .dock {
+    bottom: 6px;
+    padding: 3px;
+  }
+  .workplane.editing .dock button {
+    height: 27px;
+  }
+}
+@media (max-width: 560px) {
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .top .primary cad-icon {
+    display: none;
+  }
+  .top .divider {
+    display: none;
+  }
+  .top .icon {
+    width: 27px;
+  }
+  .top .primary {
+    padding: 0 9px;
+    height: 30px;
+    font-size: 11px;
+  }
+  .file {
+    max-width: 33vw;
+  }
+  .status span:not(:last-child) {
+    font-size: 10px;
+  }
+}

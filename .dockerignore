@@ -1,0 +1,13 @@
+*
+!Dockerfile
+!backend
+backend/*
+!backend/*.py
+!backend/requirements*.txt
+!frontend
+frontend/*
+!frontend/angular.json
+!frontend/tsconfig.json
+!frontend/package*.json
+!frontend/public
+!frontend/src

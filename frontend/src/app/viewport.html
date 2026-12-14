@@ -1,0 +1,84 @@
+<canvas
+  #canvas
+  aria-label="3D model viewport"
+  [style.cursor]="
+    dragging()
+      ? 'grabbing'
+      : tool() === 'Measure'
+        ? 'crosshair'
+        : tool() === 'Select'
+          ? 'default'
+          : 'grab'
+  "
+  (wheel)="wheel($event)"
+  (contextmenu)="$event.preventDefault()"
+  (pointerdown)="down($event)"
+  (pointermove)="move($event)"
+  (pointerup)="up($event)"
+  (pointercancel)="up($event)"
+></canvas>
+@if (failed()) {
+  <p>This viewport requires WebGL 2. Enable hardware acceleration or try another browser.</p>
+}
+<svg class="cube" viewBox="0 0 112 112">
+  @for (face of faces(); track face.view) {
+    <g
+      [attr.transform]="face.matrix"
+      tabindex="0"
+      role="button"
+      [attr.aria-label]="face.view + ' view'"
+      (click)="orient(face.view)"
+      (keydown.enter)="orient(face.view)"
+    >
+      <rect
+        width="58"
+        height="58"
+        [attr.fill]="face.fill"
+        stroke="#8799b4"
+        stroke-width="1.15"
+        vector-effect="non-scaling-stroke"
+      />
+      <text x="29" y="33" text-anchor="middle">{{ face.view.toUpperCase() }}</text>
+    </g>
+  }
+</svg>
+<svg class="axis" viewBox="-54 -54 108 108" aria-hidden="true">
+  @for (a of axes(); track a.label) {
+    <line
+      [attr.x2]="a.x * 36"
+      [attr.y2]="a.y * 36"
+      [attr.stroke]="a.color"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <circle [attr.cx]="a.x * 36" [attr.cy]="a.y * 36" r="2.8" [attr.fill]="a.color" />
+    @if (a.x * a.x + a.y * a.y > 0.02) {
+      <text text-anchor="middle" [attr.x]="a.x * 49" [attr.y]="a.y * 49 + 4" [attr.fill]="a.color">
+        {{ a.label }}
+      </text>
+    }
+  }
+  <circle r="3.3" fill="#67768d" stroke="#fff" />
+</svg>
+@if (marks().length) {
+  <svg class="measure">
+    @if (marks()[1]; as b) {
+      @let a = marks()[0];
+      <line
+        [attr.x1]="a.x"
+        [attr.y1]="a.y"
+        [attr.x2]="b.x"
+        [attr.y2]="b.y"
+        stroke="#1d60e6"
+        stroke-width="2"
+      />
+      <g [attr.transform]="'translate(' + (a.x + b.x) / 2 + ' ' + (a.y + b.y) / 2 + ')'">
+        <rect x="-48" y="-15" width="96" height="30" rx="6" fill="#1d60e6" />
+        <text text-anchor="middle" y="4" fill="white">{{ distance() }} mm</text>
+      </g>
+    }
+    @for (p of marks(); track $index) {
+      <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" stroke="white" stroke-width="1.5" fill="#1d60e6" />
+    }
+  </svg>
+}

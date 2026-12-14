@@ -1,0 +1,506 @@
+<header class="top">
+  <div class="brand"><img alt="" src="mark.svg" />OpenCad</div>
+  <i class="divider"></i>
+  <div class="file" data-menu>
+    <button class="trigger" title="Part menu" (click)="toggle('file')">
+      <span>{{ doc().name }}</span><cad-icon name="ChevronDown" />
+    </button>
+    @if (menu === 'file') {
+      <div class="menu">
+        <button (click)="show('New part')"><cad-icon name="FilePlus2" /> New part</button>
+        <button (click)="show('Open part')">
+          <cad-icon name="FolderOpen" /> Open part <kbd aria-hidden="true">Ctrl O</kbd>
+        </button>
+        <hr />
+        <button (click)="show('Rename part')"><cad-icon name="Pencil" /> Rename</button>
+        <button (click)="show('Save as')"><cad-icon name="Copy" /> Save as</button>
+        <button (click)="sample()"><cad-icon name="FileBox" /> Load example</button>
+      </div>
+    }
+  </div>
+  <span class="save-state">
+    @if (dirty) {
+      <i></i>Unsaved
+    } @else {
+      <cad-icon [name]="status() === 'Saved' ? 'CloudCheck' : 'FileBox'" />{{ status() }}
+    }
+  </span>
+  <div class="push"></div>
+  <button
+    class="icon"
+    title="Undo (Ctrl+Z)"
+    aria-label="Undo"
+    [disabled]="!canUndo || !!drawing"
+    (click)="travel()"
+  >
+    <cad-icon name="Undo2" />
+  </button>
+  <button
+    class="icon"
+    title="Redo (Ctrl+Y)"
+    aria-label="Redo"
+    [disabled]="!canRedo || !!drawing"
+    (click)="travel(true)"
+  >
+    <cad-icon name="Redo2" />
+  </button>
+  <i class="divider"></i>
+  <button class="icon help" title="Help and shortcuts" aria-label="Help" (click)="show('Help')">
+    <cad-icon name="CircleHelp" />
+  </button>
+  <button
+    class="outline save"
+    [disabled]="busy()"
+    (click)="save()"
+    title="Save (Ctrl+S)"
+    aria-label="Save"
+  >
+    <cad-icon name="Save" /><span>Save</span>
+  </button>
+  <div data-menu>
+    <button
+      class="primary"
+      [disabled]="!!modelError() || !doc().features.length"
+      (click)="toggle('export')"
+    >
+      <cad-icon name="Download" />Export<cad-icon class="chev" name="ChevronDown" />
+    </button>
+    @if (menu === 'export') {
+      <div class="menu right exports">
+        @for (item of exports; track item.format) {
+          <button (click)="download(item.format)">
+            <cad-icon [name]="item.icon" /><b>{{ item.format.toUpperCase() }}</b
+            ><small>{{ item.desc }}</small>
+          </button>
+        }
+      </div>
+    }
+  </div>
+</header>
+
+<nav class="ribbon" aria-label="Design tools">
+  @if (!drawing) {
+    <button class="tool" [class.on]="tool === 'Select'" (click)="select(null)" title="Select (Esc)">
+      <cad-icon name="MousePointer2" />Select
+    </button>
+    <i class="divider"></i>
+    <div data-menu>
+      <button class="tool" [class.on]="menu === 'sketch'" (click)="toggle('sketch')">
+        <cad-icon name="Sketch" /><span>Sketch<cad-icon class="chev" name="ChevronDown" /></span>
+      </button>
+      @if (menu === 'sketch') {
+        <div class="menu">
+          @for (shape of shapes; track shape.kind) {
+            <button (click)="draw(shape.kind)">
+              <cad-icon [name]="shape.icon" />{{ shape.name
+              }}<kbd aria-hidden="true">{{ shape.name[0] }}</kbd>
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <button class="tool" (click)="show('Extrude')" title="New extrusion (E)">
+      <cad-icon name="Extrude" />Extrude
+    </button>
+    <button
+      class="tool"
+      (click)="draw('circle', true)"
+      [disabled]="!mesh().positions.length"
+      title="Sketch a through hole"
+    >
+      <cad-icon name="Hole" />Hole
+    </button>
+    @for (actionName of actions; track actionName) {
+      @if (actionName === 'Move') {
+        <i class="divider"></i>
+      }
+      <button
+        class="tool"
+        (click)="command(actionName)"
+        [title]="actionName === 'Fillet' ? 'Round rectangle corners' : actionName"
+      >
+        <cad-icon [name]="actionName" />{{ actionName }}
+      </button>
+    }
+    <i class="divider"></i>
+    <button
+      class="tool"
+      [class.on]="tool === 'Measure'"
+      title="Point-to-point distance (M)"
+      (click)="use(tool === 'Measure' ? 'Select' : 'Measure')"
+    >
+      <cad-icon name="Ruler" />Measure
+    </button>
+    <div class="push"></div>
+    <div data-menu class="display">
+      <button class="trigger" (click)="toggle('display')" aria-label="Display style">
+        <cad-icon name="Box" /><span>{{ display }}</span
+        ><cad-icon class="chev" name="ChevronDown" />
+      </button>
+      @if (menu === 'display') {
+        <div class="menu right">
+          @for (style of styles; track style) {
+            <button (click)="display = style; menu = null">
+              {{ style }}
+              @if (display === style) {
+                <cad-icon name="Check" />
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    @for (shape of shapes; track shape.kind) {
+      <button class="tool" [class.on]="drawing === shape.kind" (click)="drawing = shape.kind">
+        <cad-icon [name]="shape.icon" />{{ shape.name }}
+      </button>
+    }
+    <i class="divider"></i>
+    <button class="tool" [class.on]="!cutting" (click)="cutting = false">
+      <cad-icon name="Extrude" />Extrude
+    </button>
+    <button
+      class="tool"
+      [class.on]="cutting"
+      [disabled]="!mesh().positions.length"
+      (click)="cutting = true"
+    >
+      <cad-icon name="Hole" />Cut
+    </button>
+    <div class="push"></div>
+    <button class="outline" (click)="select(null)"><cad-icon name="X" />Cancel</button>
+  }
+</nav>
+
+<main>
+  @if (panel) {
+    <aside>
+      <header class="tree-title">
+        Model tree
+        <button class="icon" (click)="panel = false" title="Collapse panel" aria-label="Collapse panel">
+          <cad-icon name="PanelLeftClose" />
+        </button>
+      </header>
+      <div class="tree">
+        <button class="root" (click)="expanded = !expanded" [attr.aria-expanded]="expanded">
+          <cad-icon [name]="expanded ? 'ChevronDown' : 'ChevronRight'" /><cad-icon name="Box" /><b>{{
+            doc().name
+          }}</b>
+        </button>
+        @if (expanded) {
+          <div class="branch">
+            <div class="node">
+              <button (click)="origin = !origin"><cad-icon name="Origin" />Origin</button>
+              <button
+                class="eye"
+                title="Show coordinate axes"
+                aria-label="Show coordinate axes"
+                (click)="origin = !origin"
+              >
+                <cad-icon [name]="origin ? 'Eye' : 'EyeOff'" />
+              </button>
+            </div>
+            @for (f of doc().features; track f.id) {
+              <div class="node" [class.focus]="selection() === f.id" [class.muted]="f.hidden">
+                <button (click)="select(f.id)">
+                  <cad-icon [name]="featureIcon(f)" /><span>{{ f.name }}</span>
+                </button>
+                <button
+                  class="eye"
+                  (click)="toggleFeature(f)"
+                  [attr.aria-label]="(f.hidden ? 'Show ' : 'Hide ') + f.name"
+                  [title]="f.hidden ? 'Show feature' : 'Hide feature'"
+                >
+                  <cad-icon [name]="f.hidden ? 'EyeOff' : 'Eye'" />
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <section class="properties">
+        <button class="tree-title" [attr.aria-expanded]="properties" (click)="properties = !properties">
+          Properties <cad-icon [name]="properties ? 'ChevronDown' : 'ChevronRight'" />
+        </button>
+        @if (properties) {
+          <div class="material" data-menu>
+            <button class="trigger" aria-label="Material" (click)="toggle('material')">
+              <i class="swatch" [style.background-color]="material().color"></i>{{ material().label
+              }}<cad-icon class="chev" name="ChevronDown" />
+            </button>
+            @if (menu === 'material') {
+              <div class="menu above">
+                @for (key of materialList; track key) {
+                  <button (click)="materialChange(key)">
+                    <i class="swatch" [style.background-color]="materials[key].color"></i
+                    >{{ materials[key].label }}
+                    @if (key === doc().material) {
+                      <cad-icon name="Check" />
+                    }
+                  </button>
+                }
+              </div>
+            }
+          </div>
+          <dl>
+            <dt>Size</dt>
+            <dd>
+              @for (s of size().size; track $index) {
+                {{ s | number: '1.0-2' }}
+                @if (!$last) {
+                  ×
+                }
+              }
+              mm
+            </dd>
+            <dt>Volume</dt>
+            <dd>{{ mesh().volume / 1000 | number: '1.0-2' }} cm³</dd>
+            <dt>Mass</dt>
+            <dd>{{ (mesh().volume / 1000) * material().density | number: '1.0-2' }} g</dd>
+          </dl>
+        }
+      </section>
+    </aside>
+    <div class="scrim" (click)="panel = false"></div>
+  }
+
+  <section class="workplane" [class.editing]="!!feature()">
+    <div class="model" [hidden]="!!drawing">
+      <cad-viewport
+        #modelView
+        [mesh]="mesh()"
+        [features]="doc().features"
+        [selected]="feature()"
+        [color]="material().color"
+        [grid]="grid"
+        [origin]="origin"
+        [tool]="tool"
+        [display]="display"
+        (pick)="select($event)"
+        (measure)="distance = $event"
+      />
+    </div>
+    @if (drawing) {
+      <cad-sketch
+        [tool]="drawing"
+        [doc]="doc()"
+        [snap]="snap"
+        [grid]="grid"
+        (profile)="profile($event)"
+        (hint)="hint = $event"
+        (cursor)="cursor = $event"
+      />
+    }
+    <div class="corner">
+      @if (!panel) {
+        <button class="icon" title="Model tree" aria-label="Model tree" (click)="panel = true">
+          <cad-icon name="PanelLeftOpen" />
+        </button>
+      }
+      @if (!drawing) {
+        <div data-menu>
+          <button class="trigger" (click)="toggle('view')" aria-label="Camera view">
+            {{ modelView.view() }} <cad-icon class="chev" name="ChevronDown" />
+          </button>
+          @if (menu === 'view') {
+            <div class="menu">
+              @for (view of views; track view) {
+                <button (click)="viewport().orient(view); menu = null">
+                  {{ view }}
+                  @if (modelView.view() === view) {
+                    <cad-icon name="Check" />
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <strong>XY plane</strong>
+      }
+    </div>
+    @if (drawing || tool === 'Measure') {
+      <div class="guide">
+        @if (drawing) {
+          {{ hint }}
+        } @else if (distance !== null) {
+          Distance {{ distance | number: '1.2-2' }} mm
+        } @else {
+          Select two points on the part
+        }
+        <button (click)="select(null)" aria-label="Exit tool"><cad-icon name="X" /></button>
+      </div>
+    }
+    @if (!doc().features.length && !drawing) {
+      <div class="empty">
+        <cad-icon name="Box" />
+        <h2>Start a new part</h2>
+        <button class="primary" (click)="draw('rectangle')">Create sketch</button>
+      </div>
+    }
+    <div class="dock" aria-label="Viewport controls">
+      @if (!drawing) {
+        <button title="Home view" aria-label="Home view" (click)="viewport().orient('Isometric')">
+          <cad-icon name="House" />
+        </button>
+        <i class="divider"></i>
+        <button
+          title="Orbit"
+          aria-label="Orbit"
+          [class.on]="tool === 'Orbit'"
+          (click)="use(tool === 'Orbit' ? 'Select' : 'Orbit')"
+        >
+          <cad-icon name="Orbit" />
+        </button>
+        <button
+          title="Pan"
+          aria-label="Pan"
+          [class.on]="tool === 'Pan'"
+          (click)="use(tool === 'Pan' ? 'Select' : 'Pan')"
+        >
+          <cad-icon name="Hand" />
+        </button>
+      }
+      <button title="Zoom in" aria-label="Zoom in" (click)="zoom(1.25)">
+        <cad-icon name="ZoomIn" />
+      </button>
+      <button title="Zoom out" aria-label="Zoom out" (click)="zoom(0.8)">
+        <cad-icon name="ZoomOut" />
+      </button>
+      <button title="Zoom to fit (F)" aria-label="Zoom to fit" (click)="fit()">
+        <cad-icon name="Maximize" />
+      </button>
+    </div>
+    @if (modelError()) {
+      <div role="alert" class="error">
+        {{ modelError() }} Showing the previous model. <button (click)="travel()">Undo</button>
+      </div>
+    }
+  </section>
+  @if (feature(); as f) {
+    <div class="edit-pane">
+      <cad-editor
+        [feature]="f"
+        (changeFeature)="edit($event)"
+        (close)="select(null)"
+        (duplicate)="duplicate()"
+        (remove)="remove()"
+        (mirror)="duplicate($event)"
+        (error)="notify($event)"
+      />
+    </div>
+  }
+</main>
+
+<footer class="status">
+  <div class="state">
+    <i [class.warning]="local() || modelError()" [class.pending]="building()"></i>
+    {{ building() ? 'Rebuilding…' : modelError() ? 'Model error' : local() ? 'Local preview' : 'Ready' }}
+  </div>
+  <i class="divider"></i>
+  @if (drawing) {
+    <span>X {{ cursor[0] }} &nbsp; Y {{ cursor[1] }} mm</span>
+  } @else {
+    <div class="tips">
+      <cad-icon name="Mouse" />Drag to orbit <b>·</b> Shift + drag to pan <b>·</b> Scroll to zoom
+    </div>
+  }
+  <div class="push"></div>
+  <button [class.enabled]="grid" (click)="grid = !grid" [attr.aria-pressed]="grid">
+    <cad-icon name="Grid3x3" />Grid
+  </button>
+  <button
+    [class.enabled]="snap"
+    (click)="snap = !snap"
+    title="Snap sketches to grid"
+    [attr.aria-pressed]="snap"
+  >
+    <cad-icon name="Magnet" />Snap
+  </button>
+  <i class="divider"></i>
+  <span>mm</span>
+</footer>
+@if (toast()) {
+  <div class="toast" role="status">{{ toast() }}</div>
+}
+
+<dialog #modal (cancel)="dialog = null" [attr.aria-label]="dialog">
+  <header>
+    <h2>{{ dialog === 'Choose feature' ? action : dialog }}</h2>
+    <button class="icon" aria-label="Close" (click)="hide()"><cad-icon name="X" /></button>
+  </header>
+  @switch (dialog) {
+    @case ('Help') {
+      <p>
+        Choose <b>New part</b> from the part menu to start fresh. Sketch on the XY plane or add a solid
+        with Extrude.
+      </p>
+      <p>
+        Click the model or a feature in the tree to edit its dimensions. Use Start Z to position it
+        vertically. Cuts remove material from earlier features.
+      </p>
+      <dl>
+        <dt>Orbit / zoom</dt>
+        <dd>Drag / wheel</dd>
+        <dt>Pan</dt>
+        <dd>Shift + drag</dd>
+        <dt>Rectangle / circle / polygon</dt>
+        <dd>R / C / P</dd>
+        <dt>Extrude / measure / fit</dt>
+        <dd>E / M / F</dd>
+        <dt>Undo / redo</dt>
+        <dd>Ctrl Z / Ctrl Y</dd>
+        <dt>Save / open</dt>
+        <dd>Ctrl S / Ctrl O</dd>
+        <dt>Exit tool</dt>
+        <dd>Esc</dd>
+      </dl>
+    }
+    @case ('Extrude') {
+      <p>Add a solid on top of the part, then edit its dimensions and position.</p>
+      <div class="options">
+        <button (click)="extrude('rectangle')"><cad-icon name="Cuboid" />Box</button>
+        <button (click)="extrude('circle')"><cad-icon name="Cylinder" />Cylinder</button>
+        <button (click)="hide(); draw('polygon')"><cad-icon name="Pentagon" />Polygon</button>
+      </div>
+    }
+    @case ('Open part') {
+      @if (offline()) {
+        <p>The CAD service is offline. Only browser saves are shown.</p>
+      }
+      @if (busy()) {
+        <p>Loading…</p>
+      } @else {
+        @for (item of fileList(); track item.id) {
+          <button class="item" (click)="open(item)">
+            <cad-icon name="FileBox" /><b>{{ item.name }}</b
+            ><small>{{ item.updatedAt | date: 'short' }}</small>
+          </button>
+        } @empty {
+          <p>No saved parts yet.</p>
+        }
+      }
+    }
+    @case ('Choose feature') {
+      <p>Choose a feature to {{ action.toLowerCase() }}.</p>
+      @for (f of eligible(action); track f.id) {
+        <button class="item" (click)="command(action, f)">
+          <cad-icon [name]="featureIcon(f)" />{{ f.name }}
+        </button>
+      }
+    }
+    @case (null) {}
+    @default {
+      <form (submit)="$event.preventDefault(); named(partName.value)">
+        <label>Part name<input #partName [value]="titleInput" required maxlength="120" /></label>
+        <div>
+          <button class="outline" type="button" (click)="hide()">Cancel</button
+          ><button class="primary" type="submit">
+            {{ dialog === 'New part' ? 'Create' : dialog === 'Rename part' ? 'Rename' : 'Save' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</dialog>

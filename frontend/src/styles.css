@@ -1,0 +1,158 @@
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+:root {
+  font-family: Inter, Arial, sans-serif;
+  color: #1d293c;
+  font-size: 13px;
+  font-weight: 450;
+  --line: #dfe4ec;
+  --mid: #47576d;
+  --subtle: #65748a;
+  --blue: #1f63eb;
+  --pale: #e9f1ff;
+  --shadow: 0 4px 18px #1e325513, 0 1px 4px #1e32550c;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h2,
+dl,
+dd {
+  margin: 0;
+}
+body {
+  overflow: hidden;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  font-weight: 510;
+  white-space: nowrap;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+button:hover {
+  background: #f0f4fa;
+}
+button:disabled {
+  color: #9ba7ba;
+  cursor: default;
+  background: transparent;
+}
+button:focus-visible,
+input:focus {
+  outline: 2px solid #6091ff;
+  outline-offset: 1px;
+}
+input {
+  border: 1px solid #d7dfea;
+  border-radius: 6px;
+  padding: 0 10px;
+  width: 100%;
+  height: 36px;
+  font-size: 13px;
+  color: #17273f;
+  font-weight: 450;
+}
+input[type='number'] {
+  appearance: textfield;
+}
+input::-webkit-inner-spin-button {
+  appearance: none;
+}
+cad-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+cad-icon.chev {
+  width: 14px;
+  height: 14px;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 640;
+  letter-spacing: -0.4px;
+}
+b {
+  font-weight: 600;
+}
+.icon {
+  width: 32px;
+  height: 32px;
+  color: var(--mid);
+}
+.icon cad-icon {
+  width: 19px;
+  height: 19px;
+}
+.primary,
+.outline {
+  height: 36px;
+  padding: 0 14px;
+  gap: 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 560;
+}
+.primary {
+  color: white;
+  background: var(--blue);
+  box-shadow: 0 1px 2px #10268624;
+}
+.primary:hover {
+  background: #1553d2;
+}
+.primary:disabled {
+  background: #d0daea;
+  color: white;
+  box-shadow: none;
+}
+.outline {
+  border: 1px solid #d6ddea;
+  background: white;
+  color: #26364d;
+  box-shadow: 0 1px 2px #10268608;
+}
+.outline cad-icon,
+.primary cad-icon:not(.chev) {
+  width: 16px;
+  height: 16px;
+}
+.divider {
+  display: inline-block;
+  background: var(--line);
+  width: 1px;
+  height: 22px;
+  flex: none;
+  margin: 0 8px;
+}
+.push {
+  flex: 1;
+}
+[hidden] {
+  display: none !important;
+}

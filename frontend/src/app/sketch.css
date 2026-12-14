@@ -1,0 +1,49 @@
+:host,
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+svg {
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  background: #f8fafd;
+}
+svg.panning {
+  cursor: grabbing;
+}
+svg * {
+  pointer-events: none;
+}
+.references {
+  stroke: #879ab6;
+  stroke-width: 1.2;
+  fill: rgb(159 183 215 / 18%);
+}
+.references * {
+  vector-effect: non-scaling-stroke;
+}
+.cut {
+  fill: rgb(248 250 253 / 45%);
+}
+.drawing {
+  fill: rgb(37 99 235 / 10%);
+  stroke: #2563eb;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.drawing line {
+  stroke-dasharray: 5 4;
+  stroke-width: 1.4;
+}
+text {
+  font-size: 12px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  fill: #1d4ed8;
+}
+svg:focus:not(:focus-visible) {
+  outline: none;
+}
