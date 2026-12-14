@@ -1,0 +1,9 @@
+[
+  {"id": "crossing", "document": {"name": "Broken", "features": [{"id": "Cross", "name": "Cross", "x": 0, "y": 0, "z": 0, "height": 5, "operation": "add", "hidden": false, "kind": "polygon", "points": [[0, 0], [4, 4], [0, 4], [4, 0]]}]}},
+  {"id": "collapsed", "document": {"name": "Broken", "features": [{"id": "Flat", "name": "Flat", "x": 0, "y": 0, "z": 0, "height": 5, "operation": "add", "hidden": false, "kind": "polygon", "points": [[0, 0], [1, 0], [0, 0]]}]}},
+  {"id": "too-close", "document": {"name": "Broken", "features": [{"id": "Near", "name": "Near", "x": 0, "y": 0, "z": 0, "height": 5, "operation": "add", "hidden": false, "kind": "polygon", "points": [[0, 0], [1e-09, 0], [0, 1]]}]}},
+  {"id": "bad-height", "document": {"name": "Broken", "features": [{"id": "Tiny", "name": "Tiny", "x": 0, "y": 0, "z": 0, "height": 0, "operation": "add", "hidden": false, "kind": "circle", "radius": 1}]}},
+  {"id": "extra", "document": {"name": "Broken", "features": [{"id": "Extra", "name": "Extra", "x": 0, "y": 0, "z": 0, "height": 5, "operation": "add", "hidden": false, "kind": "circle", "radius": 3, "unrecognized": 1}]}},
+  {"id": "missing-id", "document": {"name": "Broken", "features": [{"name": "Empty"}]}},
+  {"id": "malformed", "document": {"name": "Broken", "features": ["broken"]}}
+]

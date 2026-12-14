@@ -68,7 +68,7 @@ function intersects(a: Point, b: Point, c: Point, d: Point): boolean {
   return side(a, b, c) * side(a, b, d) <= 0 && side(c, d, a) * side(c, d, b) <= 0;
 }
 
-function simplePolygon(points: Point[]): boolean {
+export function simplePolygon(points: Point[]): boolean {
   const n = points.length;
   if (n < 3 || n > 256) return false;
   for (let i = 0; i < n; i++) {

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 2, "documentType": "part", "name": "Shared profile", "units": "mm",
+  "data": {
+    "material": "steel",
+    "sketches": [
+      {
+        "id": "base", "name": "Blank", "plane": "XY", "origin": [0,0],
+        "entities": [{"id": "rect", "kind": "rectangle", "width": 30, "depth": 20, "cornerRadius": 2}]
+      },
+      {
+        "id": "tool", "name": "Bore", "plane": "XY", "origin": [1,2],
+        "entities": [{"id": "circle", "kind": "circle", "radius": 2}]
+      },
+      {
+        "id": "unused", "name": "Layout", "plane": "XY", "origin": [3,-2],
+        "entities": [{"id": "triangle", "kind": "polygon", "points": [[0,0],[0,5],[5,0],[0,0]]}]
+      }
+    ],
+    "features": [
+      {
+        "id": "body", "name": "Plate", "operation": "add", "sketchId": "base", "entityId": "rect",
+        "inputFeatureId": null, "requires": [], "startZ": 0, "height": 5, "suppressed": false, "copies": []
+      },
+      {
+        "id": "bore", "name": "Pocket", "operation": "cut", "sketchId": "tool", "entityId": "circle",
+        "inputFeatureId": "body", "requires": ["body"], "startZ": 3, "height": 2, "suppressed": false, "copies": []
+      },
+      {
+        "id": "plug", "name": "Plug", "operation": "add", "sketchId": "tool", "entityId": "circle",
+        "inputFeatureId": "bore", "requires": ["body"], "startZ": 3, "height": 1, "suppressed": false, "copies": []
+      }
+    ]
+  }
+}

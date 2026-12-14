@@ -24,5 +24,7 @@ USER root
 COPY backend/requirements-dev.txt ./backend/
 RUN pip install --no-cache-dir -r backend/requirements-dev.txt
 COPY backend/testing.py backend/test_api.py ./backend/
+COPY backend/document*.py backend/test_document.py ./backend/
+COPY contracts/ ./contracts/
 USER 10001:10001
 CMD ["python", "-m", "pytest", "backend", "-q", "-p", "no:cacheprovider"]

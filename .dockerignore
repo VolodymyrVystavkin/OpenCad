@@ -4,6 +4,9 @@
 backend/*
 !backend/*.py
 !backend/requirements*.txt
+!contracts
+contracts/*
+!contracts/*.json
 !frontend
 frontend/*
 !frontend/angular.json

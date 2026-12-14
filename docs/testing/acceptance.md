@@ -1,6 +1,6 @@
-# Proposed engineering acceptance tests
+# Engineering acceptance tests
 
-**Planned, unexecuted.** Keep the [STEP-01 regressions](step-01-baseline.md) passing. Use isolated schemas and copies of fixtures. Compare exact kernel results before display rounding.
+**A–C implemented.** See [STEP-02 verification](step-02-verification.md). D–J remain planned. Keep the [STEP-01 regressions](step-01-baseline.md) passing. Use isolated schemas and copies of fixtures. Compare exact kernel results before display rounding.
 
 ## STEP-02 · Document and migration
 

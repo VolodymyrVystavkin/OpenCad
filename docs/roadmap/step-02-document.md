@@ -1,35 +1,40 @@
-# STEP-02 proposal · CAD document
+# STEP-02 · Native part document
 
-**Pending owner approval.** Define the contract, compatibility readers and test fixtures first. Keep the current UI, kernel and production write format during STEP-02.
+**Implemented for owner review.** The standalone library reads legacy and native data. Production editing, API routes and writes keep the original format. See [verification](../testing/step-02-verification.md).
 
-## One document
+## 02.1 · Contract
 
-The resource key identifies the project. Keep it stable across save and reopen. Save As creates a new project key. The schema version describes the JSON format. A separate storage revision will detect concurrent writes.
+The external project key is stable. The schema version describes the JSON format. A storage revision is future work. See the [shared example](../../contracts/part-v2.json) and matching [Python](../../backend/document.py) and [TypeScript](../../frontend/src/app/document.ts) models.
 
-| Field | Proposed meaning |
+| Field | Meaning |
 | --- | --- |
-| `schemaVersion`, `documentType`, `name`, `units` | Version 2, type `part`, project name and `mm` |
+| `schemaVersion`, `documentType`, `name`, `units` | Numeric 2, `part`, project name and `mm` |
 | `data.material` | Existing material key |
-| `data.sketches[]` | Independent sketches with `id`, `name`, `plane`, XY `origin` and `entities[]`. A sketch may have zero or many consumers |
-| `entities[]` | Each entity has an immutable ID, kind and local geometry. Start with closed rectangles, circles and polygons. Preserve radius and ordered local points |
-| `data.features[]` | Ordered recipes with `id`, `name`, `operation` (add or cut), `sketchId`, `entityId`, `inputFeatureId`, `requires`, `startZ`, `height`, `suppressed` and XY `copies` |
+| `data.sketches[]` | Each has an ID, name, XY plane, origin and local entities. Zero or many recipes may reference a sketch |
+| `entities[]` | Identified rectangle with width, depth and corner radius, circle with radius, or polygon with ordered local points |
+| `data.features[]` | Ordered recipes with `id`, `name`, `operation`, `sketchId`, `entityId`, `inputFeatureId`, `requires`, `startZ`, `height`, `suppressed` and XY `copies` |
 
-For example, a sketch at XY origin (20, 10) owns a circle of radius 3. A cut references that sketch and circle, takes the previous plate as input and starts at Z = 0 with depth 5. Editing the radius changes the sketch. Editing the depth changes only the cut.
+Coordinates are right-handed. X cross Y gives positive Z. Add the sketch origin and each copy offset to local XY coordinates. Rectangles and circles are centered at the origin. An add or cut starts at absolute `startZ` and extends along positive Z. XZ, YZ, assemblies and drawings remain reserved and are rejected.
 
-- Generate opaque IDs once. Keep IDs stable through rename, reorder, undo and save. Scope IDs by document and object type. Give new copies of independent objects fresh IDs.
-- Each recipe references an entity in its sketch. `inputFeatureId` identifies the preceding result, or null for the first recipe. Suppression passes that result through unchanged.
-- `requires` lists earlier feature IDs needed by the design, such as the seed of a future linked pattern. Reordering changes the input chain and preserves these links. Derive child lists from references.
-- Reject duplicate IDs, missing inputs, wrong entity ownership, forward links and cycles. Block deletion or suppression that breaks a required reference. Validate the rebuilt chain before accepting a move or deletion.
-- Resolve profiles into temporary extrusion inputs for the existing kernel, preview, picking and DXF paths. Never persist a second editable profile, mesh or camera state.
-- Reserve `assembly` for component instances, transforms and mates, and `drawing` for sheets, views and annotations. Both will reference source document IDs and revisions. Reject unsupported types without changing the source.
+## 02.2 · Validation
 
-## Backward-compatible migration
+- IDs are nonblank, at most 80 characters and unique per project and object type. Entity IDs are unique across all sketches. Names have 1–120 characters after trimming.
+- An entity must belong to its referenced sketch. `inputFeatureId` is null for the first operation and otherwise identifies the immediately preceding result. Suppression passes that result through.
+- `requires` names distinct earlier design parents. An active child cannot require a suppressed parent. Strict backward order excludes self-links, forward links and cycles.
+- Allow up to 512 sketches, 1,024 entities, 65,536 total polygon points, 3–256 points per polygon, 256 recipes, 128 copies per recipe and 512 total extrusion instances. Count suppressed operations too.
+- Compact UTF-8 JSON has an 8 MiB budget. Both readers reserve 24 bytes per number to avoid differences in exponent and decimal formatting.
+- Coordinates are within ±100,000 mm. Positive lengths range from 0.0001 to 100,000 mm. Corner radius ranges from zero to half the shorter side. Reject nonfinite values and degenerate or intersecting polygon edges. An explicit closing point is preserved.
 
-1. Detect the current unversioned shape as legacy v1. Read both PostgreSQL `documents.document` and browser `opencad:part:<id>` records containing `{info, doc}`. Keep the record ID and metadata. Do not rewrite on open.
-2. Preserve feature IDs, names and array order. Create one XY sketch and one closed entity per old feature. Derive their IDs deterministically from a fixed namespace, document key, original feature ID and object role. Validate uniqueness. Reopening v2 reuses the stored IDs.
-3. Move X and Y to the sketch origin. Keep rectangle width, depth and corner radius, circle radius, and polygon point order and offsets. Map Z to `startZ` and `hidden` to suppression. Preserve operation, height and every relative copy offset. Apply legacy defaults of aluminum, zero corner radius, visible and no copies when omitted.
-4. Link the body chain in original order. Set `requires` to an empty list because legacy files record no design parents. Preserve fixed depths, initial cuts, empty results and disconnected solids. Never infer shared sketches, through-all intent or linked mirrors.
-5. Check references and compare the legacy and migrated exact builds. Keep malformed records recoverable with a diagnostic. Leave unknown versions untouched. Keep distinct local and server copies until a conflict is resolved.
-6. After STEP-03 validation, allow an explicit upgraded save through a version-aware API. Retain the original record for rollback. Reject stale or legacy overwrites of v2. With an older server, use the legacy path for representable parts and block lossy saves. Keep new offline work separately recoverable.
+## 02.3 · Read-only migration
 
-The older SQLite file mentioned in the README remains outside this migration. The [acceptance tests](../testing/acceptance.md) define parity and recovery.
+1. Read the PostgreSQL row or the browser record at `opencad:part:<id>`. Preserve the key and metadata. Treat the existing unversioned shape as legacy. Validate versioned input directly.
+2. For each legacy feature create one XY sketch and one entity. Prefix the lowercase SHA-256 digest with `sketch-` or `entity-`. Hash compact UTF-8 JSON of `["opencad/v2", role, projectId, featureId]`. Reopening v2 uses stored IDs.
+3. Keep names, material, feature IDs, order, dimensions, relative points and copy offsets. Map X and Y to origin, Z to start, height to depth and hidden to suppression. Omitted values default to aluminum, zero corner radius, visible and no copies.
+4. Link the preceding result and leave `requires` empty. Preserve independent mirrors, fixed depths and coincident profiles. No inferred sharing or through-all behavior.
+5. Return a diagnostic on malformed data. Keep the original recoverable. The PostgreSQL reader also checks the exact build. The browser reader performs local validation only. Neither reader resolves conflicts or saves automatically.
+
+## 02.4–02.6 · Compatibility and verification
+
+Resolve sketch and entity IDs into temporary inputs paired with their source recipes. The existing Open CASCADE builder applies the original sequence, including initial cuts, empty results and disconnected solids. Browser adapters reuse preview and DXF code. No second editable profile is stored.
+
+[A–C](../testing/acceptance.md) cover migration, exact parity and rejection. Production upgrades require separate approval and a safe write path.

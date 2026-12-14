@@ -1,6 +1,6 @@
 # OpenCad architecture
 
-## Current system
+## Production system
 
 OpenCad edits one part at a time. The design is an unversioned **ordered list of extrusions** in millimeters. The document contains a name, optional material and features. The document ID lives outside the JSON. A feature owns its profile, placement, operation, height, suppression flag and copy offsets.
 
@@ -14,6 +14,20 @@ OpenCad edits one part at a time. The design is an unversioned **ordered list of
 | [FastAPI](backend/main.py) and [browser API](frontend/src/app/api.ts) | List, open and save PostgreSQL JSONB records. Build meshes and export STEP or binary STL on demand. Generate [DXF](frontend/src/app/dxf.ts) from visible profiles in the browser | DXF represents profiles. No associative drawing views, assembly references or mates |
 
 The backend allows 256 features, 128 copies per feature and 512 total instances. A polygon has 3–256 points. The browser estimates mass from volume and material density.
+
+## Native document library · STEP-02
+
+The [v2 part contract](docs/roadmap/step-02-document.md) is available through standalone Python and TypeScript modules. The production workbench, routes, database table and save payloads are unchanged.
+
+| Stage | Python | TypeScript |
+| --- | --- | --- |
+| Read | [read_postgres / read_document](backend/document_reader.py) | [readBrowserPart / readDocument](frontend/src/app/document-reader.ts) |
+| Validate the native document | [PartDocument](backend/document.py) | [parsePart](frontend/src/app/document.ts) |
+| Resolve references | [build_part](backend/document_adapter.py) calls the existing exact builder | [previewPart and partDxf](frontend/src/app/document-adapter.ts) use the existing preview and DXF code |
+
+The resource key identifies the project. A sketch owns local geometry. Each recipe names one sketch entity, the preceding body result and any required parents. Resolution pairs the recipe with temporary extrusion inputs. Only the native document owns editable v2 data.
+
+PostgreSQL reads also run the exact build. Browser reads validate the contract and profile geometry locally. A valid preview gives no guarantee of a valid boolean result. Neither reader writes or repairs the source.
 
 ## Failure modes
 
@@ -33,4 +47,4 @@ Keep one committed document per open model. Its exact result, display mesh and m
 4. On failure, cancellation or stale response, preserve the committed document, selection, geometry, measurements and both history stacks. Report the failing reference or feature when known. Keep any correctable draft separate.
 5. Save and export the committed snapshot only. On save, the server must independently validate that exact payload and conditionally write against the expected stored revision. A rejected save keeps the old row and the user's valid unsaved work. Keep offline drafts recoverable until exact validation succeeds.
 
-The [document proposal](docs/roadmap/step-02-document.md) defines the input contract. Transactional editing is planned for STEP-03.
+Transactional editing is planned for STEP-03.

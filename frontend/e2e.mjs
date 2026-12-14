@@ -1,4 +1,5 @@
 import { chromium } from 'playwright-core';
+import { verifyDocumentReader } from './document-browser.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile } from 'node:fs/promises';
@@ -280,6 +281,7 @@ try {
   assert.ok(await svg.isVisible());
   await click('Cancel');
   assert.deepEqual(errors, []);
+  await verifyDocumentReader(browser, url);
   console.log('OpenCad browser checks passed');
 } catch (error) {
   const active = browser?.contexts()[0]?.pages()[0];
